@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Ledger | campus Finance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+ --bg:#0b1020;--panel:#141d31;--panel2:#1b2840;
+ --lime:#c9ff55;--text:#f4f7fb;--muted:#93a2b9;
+ --red:#ff647c;--blue:#75a9ff;--line:#293750;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.topbar{height:72px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--line);
+ background:#10182a;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}
+.brand-icon{background:var(--lime);color:#101820;padding:10px;
+ border-radius:12px;font-size:22px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.container{width:min(1150px,92%);margin:35px auto}
+.login-wrap{min-height:calc(100vh - 72px);display:grid;
+ place-items:center;padding:25px}
+.login-card{width:min(430px,100%);background:var(--panel);
+ border:1px solid var(--line);border-radius:25px;padding:32px;
+ box-shadow:0 20px 80px #0005}
+.login-card h1{font-size:30px;margin:8px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.field{margin:17px 0}
+.field label{display:block;color:var(--muted);font-size:12px;
+ font-weight:700;margin-bottom:8px}
+input,select,textarea{width:100%;background:#0c1425;color:white;
+ border:1px solid var(--line);padding:13px;border-radius:11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--lime)}
+.btn{padding:12px 17px;border-radius:11px;font-weight:800;
+ background:var(--lime);color:#101820}
+.btn.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
+.btn.danger{background:#482131;color:#ff9bad}
+.btn.small{padding:8px 11px;font-size:11px}
+.btn.full{width:100%;margin-top:10px}
+.header-row{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:clamp(25px,4vw,36px);margin:0}
+h2{font-size:19px;margin:0 0 15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);
+ padding:20px;border-radius:17px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.student{background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;padding:18px}
+.avatar{width:62px;height:62px;object-fit:cover;border-radius:17px;
+ background:var(--panel2)}
+.student-head{display:flex;gap:13px;align-items:center}
+.student h3{margin:0 0 5px;font-size:16px}
+.student p{margin:0;color:var(--muted);font-size:11px}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+.section{background:var(--panel);border:1px solid var(--line);
+ padding:22px;border-radius:17px;margin:18px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+.amount{font-weight:800;color:var(--lime)}
+.profile p {
+    font-size: 18px;
+    line-height: 1.7;
+    font-weight: 600;color: #aadb21;    
+}
+.profile img {
+    width: 150px;
+    height: 150px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 3px solid var(--lime);
+}
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin-top: 15px;
+}
+.detail-item {
+    background: var(--panel2);
+    padding: 20px;
+    border-radius: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.detail-item small {
+    color: var(--muted);
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.detail-item strong {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.5;
+}
+@media(max-width:500px) {
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.chip{padding:9px 12px;background:var(--panel2);border-radius:9px;
+ font-size:17px;color:#d0d318(--muted)}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;
+ display:grid;place-items:center;padding:15px;overflow:auto}
+.modal-box{background:var(--panel);border:1px solid var(--line);
+ padding:25px;border-radius:20px;width:min(500px,100%);max-height:90vh;overflow:auto}
+.modal-box h2{margin-bottom:20px}
+.notice{padding:12px;background:#27351d;color:var(--lime);
+ border-radius:10px;font-size:11px;line-height:1.6;margin:15px 0}
+.empty{color:var(--muted);text-align:center;padding:30px}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:35px}
+@media(max-width:650px){
+ .stats{grid-template-columns:1fr}
+ .topbar{padding:0 4%}
+ .container{margin:23px auto}
+ .login-card{padding:23px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">₹</div>
+  <div>CAMPUS LEDGER<small>NEXORA FINANCE MANAGEMENT</small></div>
+ </div>
+ <button id="logoutBtn" class="btn secondary small hidden" onclick="logout()">LOG OUT</button>
+</header>
+<!-- LOGIN -->
+<section id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div style="font-size:35px">◈</div>
+  <p class="muted">WELCOME TO CAMPUS LEDGER</p>
+  <h1>NEXORA.<br><span style="color:var(--lime)">Campus vault.</span></h1>
+  <p class="muted">Sign in to access your personal campus expense account.</p>
+  <form id="loginForm">
+   <div class="field">
+    <label>USERNAME</label>
+    <input id="loginUser" required autocomplete="username" placeholder="Enter username">
+   </div>
+   <div class="field">
+    <label>PASSWORD</label>
+    <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter password">
+   </div>
+   <button class="btn full">SIGN IN →</button>
+  </form>
+  <p id="loginError" style="color:var(--red);font-size:12px"></p>
+  <p class="muted" style="text-align:center">Need access? Contact your finance administrator.</p>
+ </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<main id="adminScreen" class="container hidden">
+ <div class="header-row">
+  <div><p class="muted">FINANCE CONTROL CENTRE / ADMIN</p><h1>Welcome, Ziyad.</h1></div>
+  <button class="btn" onclick="openStudentModal()">+ ADD STUDENT</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>TOTAL STUDENTS</small><strong id="totalStudents">0</strong></div>
+  <div class="stat"><small>TOTAL EXPENSES</small><strong id="totalExpenses">₹0</strong></div>
+  <div class="stat"><small>TOTAL TRANSACTIONS</small><strong id="totalTransactions">0</strong></div>
+ </div>
+ <div class="section">
+  <div class="header-row">
+   <h2>Student Accounts</h2>
+   <input id="searchStudent" style="max-width:260px" placeholder="Search student..." oninput="renderStudents()">
+  </div>
+  <div id="studentGrid" class="grid"></div>
+ </div>
+ <div class="section">
+  <h2>Recent Campus Transactions</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Student</th><th>Category</th><th>Description</th><th>Date</th><th>Amount</th></tr></thead>
+   <tbody id="recentTransactions"></tbody>
+  </table></div>
+ </div>
+</main>
+
+<!-- STUDENT DASHBOARD -->
+<main id="studentScreen" class="container hidden">
+ <div class="header-row">
+  <div><p class="muted">PERSONAL FINANCIAL DASHBOARD</p><h1>My Account</h1></div>
+  <span class="chip">VIEW ONLY ACCOUNT</span>
+ </div>
+ <div class="section">
+  <div class="profile">
+   <img id="myPhoto" alt="Student photo">
+   <div><h2 id="myName"></h2><p class="muted" id="myDetails"></p></div>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>TOTAL EXPENSES</small><strong id="myTotal">₹0</strong></div>
+
+ </div>
+ <div class="section">
+  <h2>My Category Ledger</h2>
+  <div id="myCategories" class="chips"></div>
+ </div>
+ <div class="section">
+  <h2>My Transaction History</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+   <tbody id="myTransactions"></tbody>
+  </table></div>
+ </div>
+ <p class="muted">This is a read-only account. For corrections or questions, contact Ziyad.</p>
+</main>
+
+<!-- STUDENT FORM MODAL -->
+<div id="studentModal" class="modal hidden">
+ <div class="modal-box">
+  <div class="header-row"><h2 id="studentModalTitle">Add Student</h2><button class="btn secondary small" onclick="closeModal('studentModal')">✕</button></div>
+  <form id="studentForm">
+   <input type="hidden" id="editStudentId">
+   <div class="field"><label>STUDENT NAME *</label><input id="sName" required></div>
+   <div class="field"><label>USERNAME *</label><input id="sUsername" required></div>
+   <div class="field"><label>STUDENT PASSWORD *</label><input id="sPassword" required></div>
+   <div class="field"><label>ADDRESS</label><textarea id="sAddress" rows="2"></textarea></div>
+   <div class="field"><label>PHONE NUMBER</label><input id="sPhone" type="tel"></div>
+   <div class="field"><label>DEPARTMENT</label><input id="sDepartment"></div>
+   <div class="field"><label>ADMISSION / STUDENT ID</label><input id="sId"></div>
+   <div class="field"><label>OPENING BALANCE (₹)</label><input id="sBalance" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label>STUDENT PHOTO</label><input id="sPhoto" type="file" accept="image/*"></div>
+   <button class="btn full">SAVE STUDENT</button>
+  </form>
+ </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div id="expenseModal" class="modal hidden">
+ <div class="modal-box">
+  <div class="header-row"><h2>Add Expense</h2><button class="btn secondary small" onclick="closeModal('expenseModal')">✕</button></div>
+  <form id="expenseForm">
+   <input type="hidden" id="expenseStudentId">
+   <div class="field"><label>CATEGORY</label>
+    <select id="eCategory">
+     <option>Food</option><option>Travel</option><option>Stationery</option>
+     <option>Personal</option><option>Education</option><option>Medical</option>
+     <option>Clothing</option><option>Other</option>
+    </select>
+   </div>
+   <div class="field"><label>DESCRIPTION</label><input id="eDescription" required placeholder="e.g. Lunch"></div>
+   <div class="field"><label>AMOUNT (₹)</label><input id="eAmount" type="number" min="0.01" step="0.01" required></div>
+   <div class="field"><label>DATE</label><input id="eDate" type="date" required></div>
+   <button class="btn full">RECORD EXPENSE</button>
+  </form>
+ </div>
+</div>
+
+<!-- ADMIN SETTINGS -->
+<div id="settingsModal" class="modal hidden">
+ <div class="modal-box">
+  <div class="header-row"><h2>Admin Settings</h2><button class="btn secondary small" onclick="closeModal('settingsModal')">✕</button></div>
+  <form id="settingsForm">
+   <div class="field"><label>NEW ADMIN USERNAME</label><input id="newAdminUser" required></div>
+   <div class="field"><label>NEW ADMIN PASSWORD</label><input id="newAdminPass" type="password" minlength="8" required></div>
+   <button class="btn full">UPDATE ADMIN LOGIN</button>
+  </form>
+ </div>
+</div>
+
+<footer>CAMPUS LEDGER ·  FINANCE MANAGEMENT · PRIVATE CAMPUS RECORDS</footer>
+
+<script>
+const KEY = "campusLedgerDemo_v1";
+let db = JSON.parse(localStorage.getItem(KEY) || "null");
+let currentUser = null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+function money(n){
+ return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function total(s){
+ return s.expenses.reduce((a,e)=>a+Number(e.amount),0);
+}
+function remaining(s){
+ return Number(s.balance||0)-total(s);
+}
+function defaultPhoto(){
+ return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#263650"/><text x="50%" y="57%" font-size="38" text-anchor="middle" fill="#c9ff55">?</text></svg>');
+}
+function init(){
+ if(!db){
+  db={admin:{username:"",password:""},students:[]};
+  save();
+  document.getElementById("loginScreen").classList.add("hidden");
+  openFirstSetup();
+ }
+}
+function openFirstSetup(){
+ document.getElementById("settingsModal").classList.remove("hidden");
+ document.getElementById("settingsModal").querySelector("h2").textContent="Create Your Admin Account";
+ document.getElementById("settingsForm").dataset.first="yes";
+}
+function show(id){
+ ["loginScreen","adminScreen","studentScreen"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.toggle("hidden",id==="loginScreen");
+}
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const u=document.getElementById("loginUser").value.trim();
+ const p=document.getElementById("loginPass").value;
+ if(u===db.admin.username && p===db.admin.password){
+  currentUser={role:"admin"};show("adminScreen");renderAdmin();
+ }else{
+  const s=db.students.find(x=>x.username===u && x.password===p);
+  if(s){currentUser={role:"student",id:s.id};show("studentScreen");renderStudent(s);}
+  else document.getElementById("loginError").textContent="Incorrect username or password.";
+ }
+});
+function logout(){
+ currentUser=null;show("loginScreen");
+ document.getElementById("loginForm").reset();
+ document.getElementById("loginError").textContent="";
+}
+function closeModal(id){document.getElementById(id).classList.add("hidden")}
+function openStudentModal(id=null){
+ document.getElementById("studentForm").reset();
+ document.getElementById("editStudentId").value="";
+ document.getElementById("sBalance").value=0;
+ document.getElementById("studentModalTitle").textContent="Add Student";
+ if(id){
+  const s=db.students.find(x=>x.id===id);if(!s)return;
+  document.getElementById("studentModalTitle").textContent="Edit Student";
+  document.getElementById("editStudentId").value=s.id;
+  document.getElementById("sName").value=s.name;
+  document.getElementById("sUsername").value=s.username;
+  document.getElementById("sPassword").value=s.password;
+  document.getElementById("sAddress").value=s.address||"";
+  document.getElementById("sPhone").value=s.phone||"";
+  document.getElementById("sDepartment").value=s.department||"";
+  document.getElementById("sId").value=s.studentId||"";
+  document.getElementById("sBalance").value=s.balance||0;
+ }
+ document.getElementById("studentModal").classList.remove("hidden");
+}
+document.getElementById("studentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=document.getElementById("editStudentId").value;
+ const username=document.getElementById("sUsername").value.trim();
+ if(username===db.admin.username){alert("This username is reserved for admin.");return;}
+ if(db.students.some(s=>s.username===username&&s.id!==id)){alert("Username already exists.");return;}
+ const old=db.students.find(s=>s.id===id);
+ const file=document.getElementById("sPhoto").files[0];
+ let photo=old?.photo||defaultPhoto();
+ if(file){
+  if(file.size>1500000){alert("Please choose a photo smaller than 1.5 MB.");return;}
+  photo=await new Promise(resolve=>{
+   const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file);
+  });
+ }
+ const s={
+  id:id||crypto.randomUUID(),name:document.getElementById("sName").value.trim(),
+  username,password:document.getElementById("sPassword").value,
+  address:document.getElementById("sAddress").value,
+  phone:document.getElementById("sPhone").value,
+  department:document.getElementById("sDepartment").value,
+  studentId:document.getElementById("sId").value,
+  balance:Number(document.getElementById("sBalance").value)||0,
+  photo,expenses:old?.expenses||[]
+ };
+ if(old)db.students=db.students.map(x=>x.id===id?s:x);
+ else db.students.push(s);
+ save();closeModal("studentModal");renderAdmin();
+});
+function renderAdmin(){
+ document.getElementById("totalStudents").textContent=db.students.length;
+ document.getElementById("totalExpenses").textContent=money(db.students.reduce((a,s)=>a+total(s),0));
+ document.getElementById("totalTransactions").textContent=db.students.reduce((a,s)=>a+s.expenses.length,0);
+ renderStudents();
+ const rows=db.students.flatMap(s=>s.expenses.map(e=>({...e,student:s.name})))
+ .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15);
+ document.getElementById("recentTransactions").innerHTML=rows.length?rows.map(e=>
+ `<tr><td>${escapeHTML(e.student)}</td><td>${escapeHTML(e.category)}</td><td>${escapeHTML(e.description)}</td><td>${escapeHTML(e.date)}</td><td class="amount">${money(e.amount)}</td></tr>`
+ ).join(""):'<tr><td colspan="5">No transactions yet.</td></tr>';
+}
+function renderStudents(){
+ const q=document.getElementById("searchStudent").value.toLowerCase();
+ const list=db.students.filter(s=>s.name.toLowerCase().includes(q)||s.username.toLowerCase().includes(q));
+ document.getElementById("studentGrid").innerHTML=list.length?list.map(s=>`
+ <div class="student">
+  <div class="student-head">
+   <img class="avatar" src="${s.photo||defaultPhoto()}" alt="Photo of ${escapeHTML(s.name)}">
+   <div><h3>${escapeHTML(s.name)}</h3><p>${escapeHTML(s.department||"No department")}</p><p>@${escapeHTML(s.username)}</p></div>
+  </div>
+  <div class="chips">
+   <span class="chip">Spent: ${money(total(s))}</span>
+   <span class="chip">${s.expenses.length} entries</span>
+  </div>
+  <div class="card-actions">
+   <button class="btn small" onclick="openExpense('${s.id}')">+ EXPENSE</button>
+   <button class="btn secondary small" onclick="viewStudent('${s.id}')">VIEW</button>
+   <button class="btn secondary small" onclick="openStudentModal('${s.id}')">EDIT</button>
+   <button class="btn danger small" onclick="deleteStudent('${s.id}')">DELETE</button>
+  </div>
+ </div>`).join(""):'<div class="empty">No students found. Add your first student.</div>';
+}
+function openExpense(id){
+ document.getElementById("expenseForm").reset();
+ document.getElementById("expenseStudentId").value=id;
+ document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
+ document.getElementById("expenseModal").classList.remove("hidden");
+}
+document.getElementById("expenseForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const s=db.students.find(x=>x.id===document.getElementById("expenseStudentId").value);
+ if(!s)return;
+ s.expenses.push({
+  id:crypto.randomUUID(),
+  category:document.getElementById("eCategory").value,
+  description:document.getElementById("eDescription").value.trim(),
+  amount:Number(document.getElementById("eAmount").value),
+  date:document.getElementById("eDate").value
+ });
+ save();closeModal("expenseModal");renderAdmin();
+});
+function viewStudent(id){
+ const s=db.students.find(x=>x.id===id);if(!s)return;
+ renderStudent(s);
+ show("studentScreen");
+}
+function renderStudent(s){
+ document.getElementById("myName").textContent=s.name;
+ document.getElementById("myDetails").textContent=
+ [s.department,s.studentId,s.phone,s.address].filter(Boolean).join(" · ");
+ document.getElementById("myPhoto").src=s.photo||defaultPhoto();
+ document.getElementById("myTotal").textContent=money(total(s));
+ document.getElementById("myOpening").textContent=money(s.balance);
+ document.getElementById("myRemaining").textContent=money(remaining(s));
+ const categories={};
+ s.expenses.forEach(e=>categories[e.category]=(categories[e.category]||0)+Number(e.amount));
+ document.getElementById("myCategories").innerHTML=Object.keys(categories).length?
+ Object.entries(categories).map(([k,v])=>`<span class="chip">${escapeHTML(k)}: <b style="color:var(--lime)">${money(v)}</b></span>`).join("")
+ :'<span class="muted">No category expenses recorded.</span>';
+ const entries=[...s.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById("myTransactions").innerHTML=entries.length?entries.map(e=>
+ `<tr><td>${escapeHTML(e.date)}</td><td>${escapeHTML(e.category)}</td><td>${escapeHTML(e.description)}</td><td class="amount">${money(e.amount)}</td></tr>`
+ ).join(""):'<tr><td colspan="4">No expenses recorded.</td></tr>';
+}
+function deleteStudent(id){
+ const s=db.students.find(x=>x.id===id);
+ if(!s||!confirm("Permanently delete "+s.name+" and all their records?"))return;
+ db.students=db.students.filter(x=>x.id!==id);save();renderAdmin();
+}
+function openSettings(){
+ document.getElementById("settingsForm").reset();
+ document.getElementById("settingsForm").dataset.first="";
+ document.getElementById("newAdminUser").value=db.admin.username;
+ document.getElementById("settingsModal").querySelector("h2").textContent="Admin Settings";
+ document.getElementById("settingsModal").classList.remove("hidden");
+}
+document.getElementById("settingsForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const u=document.getElementById("newAdminUser").value.trim();
+ const p=document.getElementById("newAdminPass").value;
+ if(db.students.some(s=>s.username===u)){alert("This username belongs to a student.");return;}
+ if(p.length<8){alert("Use at least 8 characters.");return;}
+ db.admin={username:u,password:p};save();
+ closeModal("settingsModal");
+ alert("Admin login saved. Please sign in with the new credentials.");
+ logout();
+});
+function addSettingsButton(){
+ if(document.getElementById("settingsButton"))return;
+ const b=document.createElement("button");
+ b.id="settingsButton";b.className="btn secondary";
+ b.textContent="⚙ ADMIN SETTINGS";b.onclick=openSettings;
+ document.querySelector("#adminScreen .header-row").appendChild(b);
+}
+const observer=new MutationObserver(()=>{
+ if(!document.getElementById("adminScreen").classList.contains("hidden"))addSettingsButton();
+});
+observer.observe(document.getElementById("adminScreen"),{attributes:true,attributeFilter:["class"]});
+init();
+</script>
+</body>
+</html>
+
